@@ -1,0 +1,43 @@
+{% extends "admin_base.html" %}
+{% block admin_content %}
+<div class="form-container" style="max-width: 600px; margin: 0 auto;">
+    <h2>Register New Voter</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% if errors %}
+            <div class="alert alert-danger">
+                {% for err in errors %}<p>{{ err }}</p>{% endfor %}
+            </div>
+        {% endif %}
+        <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" name="full_name" required>
+        </div>
+        <div class="form-group">
+            <label>ID Number (R/xxxx/45, E/xxxx/45, T/xxxx/45) *</label>
+            <input type="text" name="id_number" required>
+        </div>
+        <div class="form-group">
+            <label>Phone (09xxxxxxxx) *</label>
+            <input type="tel" name="phone" required>
+        </div>
+        <div class="form-group">
+            <label>Photo (JPG/PNG) *</label>
+            <input type="file" name="photo" accept="image/jpeg,image/png" required onchange="validateFileSize(this)">
+        </div>
+        <div class="form-group">
+            <label>Max Votes (1-10)</label>
+            <input type="number" name="max_votes" min="1" max="10" value="1">
+        </div>
+        <button type="submit" class="btn btn-primary">Register Voter</button>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+<script>
+    function validateFileSize(input) {
+        if (input.files[0] && input.files[0].size > 5 * 1024 * 1024) {
+            alert("Photo size must be less than 5 MB.");
+            input.value = '';
+        }
+    }
+</script>
+{% endblock %}

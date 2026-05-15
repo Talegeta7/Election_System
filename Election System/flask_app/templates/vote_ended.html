@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width: 600px; margin: 2rem auto; text-align: center;">
+    <div style="background: rgba(231,76,60,0.2); border-left: 4px solid #e74c3c; padding: 2rem; border-radius: 12px;">
+        <div style="font-size: 3rem;">🏁</div>
+        <h3 style="color: #e74c3c;">Voting has ended</h3>
+        <p style="margin: 1rem 0;">The election is closed. No further votes can be cast.</p>
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+            <a href="{{ url_for('public.landing') }}" class="btn btn-primary">🏠 Back to Home</a>
+            <a href="{{ url_for('public.live_results') }}" class="btn btn-secondary">📊 View Final Results</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "admin_base.html" %}
+{% block admin_content %}
+<div class="form-container" style="max-width: 400px; margin: 0 auto;">
+    <h2>{{ _('admin_login') }}</h2>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+    <form method="post">
+        <div class="form-group">
+            <label>{{ _('username') }}</label>
+            <input type="text" name="username" required>
+        </div>
+        <div class="form-group">
+            <label>{{ _('password') }}</label>
+            <input type="password" name="password" required>
+        </div>
+        <button type="submit" class="btn btn-primary">{{ _('login') }}</button>
+    </form>
+</div>
+{% endblock %}

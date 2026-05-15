@@ -1,0 +1,142 @@
+{% extends "admin_base.html" %}
+{% block head_extra %}
+<meta http-equiv="refresh" content="20">
+{% endblock %}
+{% block admin_content %}
+<h2 style="margin-bottom: 1.5rem;">📊 Dashboard Overview</h2>
+
+<div class="admin-stats">
+    <div class="stat-box"><div class="stat-number">{{ total_voters }}</div><div class="stat-label">✅ Approved Voters</div></div>
+    <div class="stat-box"><div class="stat-number">{{ votes_cast }}</div><div class="stat-label">🗳️ Votes Cast</div></div>
+    <div class="stat-box"><div class="stat-number">{{ pending_admin }}</div><div class="stat-label">⏳ Pending (Admin)</div></div>
+    <div class="stat-box"><div class="stat-number">{{ pending_super }}</div><div class="stat-label">🕒 Pending (Final)</div></div>
+</div>
+
+<div class="section-header">
+    <h3>📋 First‑Step Approval</h3>
+    <p>Approve these voters to move them to final approval queue.</p>
+</div>
+{% if pending_voters %}
+<div class="table-wrapper">
+    <table class="admin-table">
+        <thead><tr><th>Photo</th><th>Full Name</th><th>ID Number</th><th>Phone</th><th>Action</th></tr></thead>
+        <tbody>
+            {% for voter in pending_voters %}
+            <tr>
+                <td>
+                    {% if voter.photo_path %}
+                    <img src="{{ url_for('static', filename=voter.photo_path) }}" class="voter-thumb clickable-photo" style="width:50px; height:50px; object-fit:cover; border-radius:50%; cursor:pointer;">
+                    {% else %}
+                    <span class="no-photo">📷</span>
+                    {% endif %}
+                <tr>
+                <td>{{ voter.full_name }}</td>
+                <td>{{ voter.id_number }}</td>
+                <td>{{ voter.phone }}</td>
+                <td>
+                    <form method="post" action="{{ url_for('admin.approve_voter', voter_id=voter.id) }}" style="display:inline;">
+                        <button type="submit" class="btn btn-primary btn-sm">✅ Approve</button>
+                    </form>
+                    <form method="post" action="{{ url_for('admin.reject_voter', voter_id=voter.id) }}" style="display:inline;">
+                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Reject this voter?');">❌ Reject</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="info-text">No voters waiting for first‑step approval.</p>
+{% endif %}
+
+<div class="section-header">
+    <h3>🎯 Final Approval</h3>
+    <p>Generate voting codes for these voters (requires permission).</p>
+</div>
+{% if pending_super_voters %}
+<div class="table-wrapper">
+    <table class="admin-table">
+        <thead><tr><th>Photo</th><th>Full Name</th><th>ID Number</th><th>Phone</th><th>Action</th></tr></thead>
+        <tbody>
+            {% for voter in pending_super_voters %}
+            <tr>
+                <td>
+                    {% if voter.photo_path %}
+                    <img src="{{ url_for('static', filename=voter.photo_path) }}" class="voter-thumb clickable-photo" style="width:50px; height:50px; object-fit:cover; border-radius:50%; cursor:pointer;">
+                    {% else %}
+                    <span class="no-photo">📷</span>
+                    {% endif %}
+                </td>
+                <td>{{ voter.full_name }}</td>
+                <td>{{ voter.id_number }}</td>
+                <td>{{ voter.phone }}</td>
+                <td>
+                    {% if has_final_perm %}
+                    <form method="post" action="{{ url_for('admin.final_approve', voter_id=voter.id) }}">
+                        <button type="submit" class="btn btn-success btn-sm">🎫 Generate Code</button>
+                    </form>
+                    {% else %}
+                    <span class="no-permission">🔒 No permission</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="info-text">No voters waiting for final approval.</p>
+{% endif %}
+
+{% if has_cand_perm %}
+<div class="action-card">
+    <h3>📷 Manage Candidates</h3>
+    <p>Add, edit or delete election candidates.</p>
+    <a href="{{ url_for('admin.candidates_list') }}" class="btn btn-primary">Go to Candidate Management</a>
+</div>
+{% endif %}
+
+{% if has_register_perm %}
+<div class="action-card">
+    <h3>📝 Register New Voter</h3>
+    <p>Manually add a new voter. They will appear in the final approval queue.</p>
+    <a href="{{ url_for('admin.admin_register_voter') }}" class="btn btn-primary">Register Voter</a>
+</div>
+{% endif %}
+
+<style>
+    .section-header { margin-top: 2rem; margin-bottom: 1rem; border-left: 4px solid #f1c40f; padding-left: 1rem; }
+    .section-header h3 { margin: 0; color: #f1c40f; }
+    .section-header p { margin: 0.2rem 0 0; font-size: 0.85rem; opacity: 0.8; }
+    .info-text { background: rgba(241,196,15,0.1); padding: 0.8rem; border-radius: 8px; text-align: center; color: #ddd; }
+    .no-permission { color: #e74c3c; font-size: 0.8rem; font-weight: bold; }
+    .action-card { background: rgba(241,196,15,0.05); border: 1px solid #f1c40f; border-radius: 12px; padding: 1.2rem; margin-top: 2rem; text-align: center; }
+    .action-card h3 { color: #f1c40f; margin-top: 0; }
+    .btn-sm { padding: 0.3rem 0.8rem; font-size: 0.8rem; }
+    .btn-success { background: #27ae60; color: white; }
+    .btn-success:hover { background: #2ecc71; }
+    .btn-danger { background: #e74c3c; color: white; }
+    .btn-danger:hover { background: #c0392b; }
+    .clickable-photo { cursor: pointer; transition: transform 0.2s; }
+    .clickable-photo:hover { transform: scale(1.05); }
+</style>
+
+<script>
+    const modal = document.getElementById('photoModal');
+    if (!modal) {
+        const modalHtml = `<div id="photoModal" class="modal" style="display:none; position:fixed; z-index:1000; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.9);"><span class="close" style="position:absolute; top:15px; right:35px; color:#f1c40f; font-size:40px; cursor:pointer;">&times;</span><img class="modal-content" id="modalImg" style="margin:auto; display:block; max-width:80%; max-height:80%; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);"></div>`;
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+    }
+    document.querySelectorAll('.clickable-photo').forEach(img => {
+        img.addEventListener('click', function() {
+            const modalImg = document.getElementById('modalImg');
+            const modalDiv = document.getElementById('photoModal');
+            modalImg.src = this.src;
+            modalDiv.style.display = 'block';
+            modalDiv.querySelector('.close').onclick = () => modalDiv.style.display = 'none';
+            window.onclick = (event) => { if (event.target == modalDiv) modalDiv.style.display = 'none'; };
+        });
+    });
+</script>
+{% endblock %}

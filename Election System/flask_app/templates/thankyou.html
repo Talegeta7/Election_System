@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block head_extra %}
+<style>
+    /* Ensure footer stays at bottom */
+    html, body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+    }
+    body {
+        display: flex;
+        flex-direction: column;
+    }
+    .container {
+        flex: 1;
+    }
+    /* Hide language switcher on this page */
+    .language-switcher {
+        display: none !important;
+    }
+    .thankyou-container {
+        max-width: 600px;
+        margin: 3rem auto;
+        text-align: center;
+        background: rgba(255,255,255,0.05);
+        border-radius: 24px;
+        padding: 2rem;
+        border: 1px solid rgba(241,196,15,0.3);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    .thankyou-container h2 {
+        color: #f1c40f;
+        font-size: 2rem;
+        margin-bottom: 1rem;
+    }
+    .thankyou-container p {
+        font-size: 1.1rem;
+        margin-bottom: 1rem;
+    }
+    .action-buttons {
+        margin-top: 2rem;
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    .redirect-message {
+        margin-top: 1.5rem;
+        font-size: 1rem;
+        color: #ccc;
+        background: rgba(0,31,63,0.6);
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        border-radius: 40px;
+    }
+    .redirect-message span {
+        font-weight: bold;
+        color: #f1c40f;
+        font-size: 1.2rem;
+    }
+    .print-card {
+        display: none;
+    }
+    .card {
+        width: 85.6mm;
+        height: 54mm;
+        background: white;
+        border-radius: 4mm;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        font-family: 'Segoe UI', Arial, sans-serif;
+        margin: 0 auto;
+    }
+    .card-header {
+        background: #001f3f;
+        color: #f1c40f;
+        padding: 2mm 3mm;
+        display: flex;
+        align-items: center;
+        gap: 2mm;
+    }
+    .logo {
+        width: 8mm;
+        height: 8mm;
+        background: #f1c40f;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 5mm;
+    }
+    .logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+    }
+    .title {
+        flex: 1;
+        font-size: 3.5mm;
+        font-weight: bold;
+    }
+    .subtitle {
+        font-size: 2.2mm;
+        color: #ddd;
+    }
+    .card-body {
+        padding: 2mm 3mm;
+    }
+    .info-row {
+        font-size: 2.8mm;
+        margin-bottom: 1.5mm;
+    }
+    .info-label {
+        font-weight: bold;
+        display: inline-block;
+        width: 16mm;
+        color: #001f3f;
+    }
+    .info-value {
+        display: inline-block;
+        color: #333;
+    }
+    .qr {
+        text-align: right;
+        margin-top: -8mm;
+    }
+    .qr img {
+        width: 12mm;
+        height: 12mm;
+    }
+    .card-footer {
+        background: #f1c40f;
+        padding: 1mm;
+        text-align: center;
+        font-size: 2mm;
+        color: #001f3f;
+    }
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+        .print-card, .print-card * {
+            visibility: visible;
+        }
+        .print-card {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 0;
+            margin: 0;
+        }
+        .action-buttons, .no-print {
+            display: none;
+        }
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="thankyou-container">
+    <h2>🎉 {{ _('thank_you') }}</h2>
+    <p>✅ {{ _('vote_recorded') }}</p>
+    
+    {% if access_type == 'open' %}
+        <div class="action-buttons no-print">
+            <button onclick="printCard()" class="btn btn-primary">🖨️ {{ _('print_card') }}</button>
+            <a href="{{ url_for('public.landing') }}" class="btn btn-secondary">🏠 {{ _('home') }}</a>
+        </div>
+    {% else %}
+        <div class="redirect-message">
+            🔄 {{ _('redirecting_in') }} <span id="countdown">10</span> {{ _('seconds') }}
+        </div>
+        <script>
+            let seconds = 10;
+            const timer = setInterval(() => {
+                seconds--;
+                document.getElementById('countdown').innerText = seconds;
+                if (seconds <= 0) {
+                    clearInterval(timer);
+                    window.location.href = "{{ url_for('vote.login') }}";
+                }
+            }, 1000);
+        </script>
+    {% endif %}
+</div>
+
+<!-- Printable Card -->
+<div class="print-card" id="printCard" style="display: none;">
+    <div class="card">
+        <div class="card-header">
+            <div class="logo">
+                {% if logo_base64 %}
+                <img src="data:image/jpeg;base64,{{ logo_base64 }}" alt="Logo">
+                {% else %}
+                🗳️
+                {% endif %}
+            </div>
+            <div>
+                <div class="title">Ethiopian Election System</div>
+                <div class="subtitle">Vote Confirmation</div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="info-row">
+                <span class="info-label">{{ _('full_name') }}:</span>
+                <span class="info-value">{{ voter.full_name }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">{{ _('id_number') }}:</span>
+                <span class="info-value">{{ voter.id_number }}</span>
+            </div>
+            <div class="qr">
+                <img src="data:image/png;base64,{{ qr_code }}" alt="QR">
+            </div>
+        </div>
+        <div class="card-footer">
+            {{ _('confirmation_note') }}
+        </div>
+    </div>
+</div>
+
+<script>
+    function printCard() {
+        const cardDiv = document.getElementById('printCard');
+        cardDiv.style.display = 'block';
+        window.print();
+        window.onafterprint = function() {
+            cardDiv.style.display = 'none';
+        };
+    }
+</script>
+{% endblock %}

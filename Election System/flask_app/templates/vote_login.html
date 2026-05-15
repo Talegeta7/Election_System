@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block head_extra %}
+<style>
+    .navbar, footer { display: none !important; }
+    .container { margin-top: 0; padding-top: 20px; }
+</style>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const navbar = document.querySelector('.navbar');
+        const footer = document.querySelector('footer');
+        if (navbar) navbar.remove();
+        if (footer) footer.remove();
+    });
+</script>
+{% endblock %}
+{% block content %}
+<div class="form-container" style="max-width: 400px; margin: 0 auto;">
+    <h2>{{ _('voter_login') }}</h2>
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+    <form method="post">
+        <div class="form-group">
+            <label>{{ _('enter_code') }}</label>
+            <input type="text" name="code" required autocomplete="off">
+        </div>
+        <div class="form-group">
+            <label>{{ _('enter_id') }}</label>
+            <input type="text" name="id_number" placeholder="R/1234/45" required autocomplete="off">
+        </div>
+        <button type="submit" class="btn btn-primary">{{ _('login') }}</button>
+    </form>
+</div>
+{% endblock %}

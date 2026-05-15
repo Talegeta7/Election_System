@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block head_extra %}
+<style>
+    .closed-container {
+        text-align: center;
+        padding: 3rem;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    .closed-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+    }
+    .reason-text {
+        background: rgba(231,76,60,0.2);
+        border-left: 4px solid #e74c3c;
+        padding: 1rem;
+        border-radius: 8px;
+        margin: 1.5rem 0;
+        font-size: 1.1rem;
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="closed-container">
+    <div class="closed-icon">🚫</div>
+    <h2>Registration Closed</h2>
+    <div class="reason-text">{{ reason if reason else "Registration is not available at this time." }}</div>
+    <a href="{{ url_for('public.landing') }}" class="btn btn-primary">Back to Home</a>
+</div>
+{% endblock %}

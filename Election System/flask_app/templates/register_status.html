@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block head_extra %}
+<meta http-equiv="refresh" content="20">
+<style>
+    .voter-card {
+        max-width: 300px;
+        margin: 20px auto;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        font-family: Arial, sans-serif;
+        color: #333;
+        overflow: hidden;
+    }
+    .card-header {
+        background: #001f3f;
+        color: #f1c40f;
+        padding: 10px;
+        text-align: center;
+    }
+    .card-header h2 {
+        margin: 0;
+        font-size: 1.2rem;
+    }
+    .card-header p {
+        margin: 0;
+        font-size: 0.7rem;
+    }
+    .card-body {
+        padding: 12px;
+    }
+    .info-row {
+        margin-bottom: 8px;
+        font-size: 0.85rem;
+    }
+    .info-label {
+        font-weight: bold;
+        display: inline-block;
+        width: 80px;
+    }
+    .code-box {
+        background: #fef9e7;
+        border: 1px dashed #f1c40f;
+        padding: 8px;
+        text-align: center;
+        margin: 10px 0;
+        border-radius: 8px;
+    }
+    .code-digit {
+        font-size: 1.4rem;
+        font-weight: bold;
+        letter-spacing: 2px;
+        font-family: monospace;
+    }
+    .qr-image {
+        display: block;
+        margin: 0 auto;
+        width: 100px;
+        height: 100px;
+    }
+    .card-footer {
+        background: #f1c40f;
+        padding: 8px;
+        text-align: center;
+        font-size: 0.7rem;
+        color: #001f3f;
+    }
+    .print-btn {
+        text-align: center;
+        margin-top: 20px;
+    }
+    .refresh-note {
+        text-align: center;
+        margin-top: 15px;
+        font-size: 0.8rem;
+        color: #aaa;
+    }
+    @media print {
+        body * { visibility: hidden; }
+        .voter-card, .voter-card * { visibility: visible; }
+        .voter-card {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 85.6mm;
+            height: 54mm;
+            margin: 0;
+            padding: 2mm;
+            border-radius: 4mm;
+            box-shadow: none;
+            border: 0.5mm solid #ccc;
+            font-size: 2.8mm;
+        }
+        .card-header h2 { font-size: 3.5mm; margin: 0; }
+        .card-header p { font-size: 2.2mm; }
+        .card-body { padding: 1mm; }
+        .info-row { font-size: 2.5mm; margin-bottom: 1mm; }
+        .info-label { width: 20mm; }
+        .code-box { margin: 1mm 0; padding: 1mm; }
+        .code-digit { font-size: 4mm; letter-spacing: 0.5mm; }
+        .qr-image { width: 12mm; height: 12mm; }
+        .card-footer { font-size: 2mm; padding: 1mm; }
+        .print-btn, .no-print, .refresh-note { display: none; }
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="no-print">
+    <h2>{{ _('register') }} - {{ _('status') }}</h2>
+    <p class="refresh-note">This page automatically refreshes every 20 seconds to check for updates.</p>
+    
+    {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+    {% else %}
+        {% if voter %}
+            <div class="card">
+                <p><strong>{{ _('full_name') }}:</strong> {{ voter.full_name }}</p>
+                <p><strong>{{ _('id_number') }}:</strong> {{ voter.id_number }}</p>
+                <p><strong>{{ _('status') }}:</strong>
+                    {% if voter.approval_status == 'pending_admin' %}
+                        ⏳ {{ _('status_pending_admin') }}
+                    {% elif voter.approval_status == 'pending_superadmin' %}
+                        ✅ {{ _('status_pending_superadmin') }}
+                    {% elif voter.approval_status == 'approved' %}
+                        🎉 {{ _('status_approved') }} <strong>{{ voter.verification_code }}</strong>
+                    {% elif voter.approval_status == 'rejected' %}
+                        ❌ {{ _('status_rejected') }}
+                    {% else %}
+                        {{ voter.approval_status }}
+                    {% endif %}
+                </p>
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+
+{% if voter and voter.approval_status == 'approved' and voter.verification_code %}
+<div class="voter-card">
+    <div class="card-header">
+        <h2>🗳️ Voter Card</h2>
+        <p>Ethiopian Election System</p>
+    </div>
+    <div class="card-body">
+        <div class="info-row">
+            <span class="info-label">{{ _('full_name') }}:</span>
+            <span>{{ voter.full_name }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">{{ _('id_number') }}:</span>
+            <span>{{ voter.id_number }}</span>
+        </div>
+        <div class="code-box">
+            <div>{{ _('status_approved') }}</div>
+            <div class="code-digit">{{ voter.verification_code }}</div>
+        </div>
+        {% if qr_base64 %}
+        <img src="data:image/png;base64,{{ qr_base64 }}" class="qr-image" alt="QR Code">
+        {% endif %}
+    </div>
+    <div class="card-footer">
+        Use this code on a whitelisted computer to vote. Do not share.
+    </div>
+</div>
+<div class="print-btn no-print">
+    <button onclick="printCard()" class="btn btn-primary">{{ _('print_card') }}</button>
+</div>
+{% elif voter %}
+    <p class="no-print">{{ _('save_status_page') }}</p>
+{% endif %}
+
+<script>
+    function printCard() {
+        // Store current scroll position
+        var scrollY = window.scrollY;
+        // Print the card
+        window.print();
+        // After print dialog closes, scroll back to original position
+        window.onafterprint = function() {
+            window.scrollTo(0, scrollY);
+        };
+    }
+</script>
+{% endblock %}

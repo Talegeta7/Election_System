@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline Election System – User Guide</title>
+    <style>
+        :root {
+            --bg: #0a1a2e;
+            --text: #e0e0e0;
+            --primary: #f1c40f;
+            --secondary: #001f3f;
+            --link: #f1c40f;
+            --code-bg: #0f1a2c;
+            --border: #f1c40f33;
+        }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: rgba(0,0,0,0.2);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+        h1, h2, h3, h4 {
+            color: var(--primary);
+        }
+        a {
+            color: var(--link);
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        code {
+            background: var(--code-bg);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #f1c40f;
+        }
+        pre {
+            background: var(--code-bg);
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            border-left: 3px solid var(--primary);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        th, td {
+            border: 1px solid var(--border);
+            padding: 0.75rem;
+            text-align: left;
+        }
+        th {
+            background: var(--secondary);
+            color: var(--primary);
+        }
+        .badge {
+            background: var(--primary);
+            color: var(--bg);
+            padding: 0.2rem 0.5rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: inline-block;
+        }
+        footer {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #aaa;
+            border-top: 1px solid var(--border);
+            padding-top: 1rem;
+        }
+        hr {
+            border-color: var(--border);
+            margin: 1.5rem 0;
+        }
+        .toc {
+            background: var(--secondary);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+        .toc ul {
+            columns: 2;
+            column-gap: 2rem;
+            list-style: none;
+            padding-left: 0;
+        }
+        .toc li {
+            margin-bottom: 0.3rem;
+        }
+        @media (max-width: 600px) {
+            body { padding: 1rem; }
+            .container { padding: 1rem; }
+            .toc ul { columns: 1; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h3 style="color: aliceblue;">You can open the README.md file on VS-code and press <code>Ctrl+Shift+V </code>code></h3>
+    <h1># Group 1 Embedded System Internship INSA</h1>
+    <br>
+    <h1>🗳️ Group One Design: Election System – Complete Guide</h1>
+    <p>A complete offline election management system with a PyQt5 desktop dashboard for super‑admins and a Flask web interface for voters, admins, and live results.</p>
+    <div class="badge">No internet required</div>
+    <p>All components run on a local network.</p>
+    <hr>
+
+    <div class="toc">
+        <h2>📖 Table of Contents</h2>
+        <ul>
+            <li><a href="#overview">System Overview</a></li>
+            <li><a href="#requirements">Requirements</a></li>
+            <li><a href="#installation">Installation</a></li>
+            <li><a href="#config">Configuration</a></li>
+            <li><a href="#running">Running the System</a></li>
+            <li><a href="#setup">First Time Setup (Super‑Admin)</a></li>
+            <li><a href="#web">Web Interfaces</a></li>
+            <li><a href="#workflow">Workflow Summary</a></li>
+            <li><a href="#permissions">Admin Permissions</a></li>
+            <li><a href="#kiosk">Remote Kiosk Control</a></li>
+            <li><a href="#features">Useful Features for Super‑Admin</a></li>
+            <li><a href="#stop">Stopping the System</a></li>
+            <li><a href="#troubleshooting">Troubleshooting</a></li>
+            <li><a href="#credentials">Default Credentials</a></li>
+            <li><a href="#support">Support</a></li>
+        </ul>
+    </div>
+
+    <h2 id="overview">📌 System Overview</h2>
+    <ul>
+        <li><strong>Election Server</strong> (one machine) – runs Flask web server + PyQt5 super‑admin dashboard.</li>
+        <li><strong>Voting Machines</strong> (any number) – run a small listener script and a kiosk browser.</li>
+    </ul>
+    <p>All communication over <strong>local area network (LAN)</strong>. No internet required.</p>
+
+    <h2 id="requirements">⚙️ Requirements</h2>
+    <h3>Election Server</h3>
+    <ul>
+        <li>Python 3.10+</li>
+        <li>2 GB RAM, 1 GB free disk</li>
+        <li>Windows / Linux / macOS</li>
+    </ul>
+    <h3>Voting Machines</h3>
+    <ul>
+        <li>Python 3.10+ (only for listener)</li>
+        <li>Modern browser (Chrome recommended for kiosk)</li>
+        <li>Local network connection to server</li>
+    </ul>
+
+    <h2 id="installation">🔧 Installation</h2>
+    <h3>1. On the Election Server</h3>
+    <pre><code>cd election_system
+python -m venv venv
+venv\Scripts\activate        # Windows
+# or
+source venv/bin/activate     # Linux/macOS
+pip install -r requirements.txt</code></pre>
+    <p><strong>requirements.txt:</strong></p>
+    <pre><code>Flask
+bcrypt
+PyQt5
+PyQtWebEngine
+qrcode
+reportlab
+cryptography
+requests
+psutil
+waitress</code></pre>
+
+    <h3>2. On Each Voting Machine (only the listener)</h3>
+    <pre><code>pip install flask requests psutil</code></pre>
+    <p>Copy <code>remote_listener.py</code> to the machine.</p>
+
+    <h2 id="config">⚙️ Configuration</h2>
+    <h3>1. Set election server IP address</h3>
+    <p>Edit <code>pyqt_dashboard/widgets/machines_widget.py</code>:</p>
+    <pre><code>election_server_ip = "172.20.72.50"   # your server's local IP</code></pre>
+
+    <h3>2. Whitelist behaviour</h3>
+    <ul>
+        <li>Whitelist enabled by default (<code>ENABLE_VOTING_MACHINE_WHITELIST = True</code>).</li>
+        <li>If election <strong>access type is <code>open</code></strong>, whitelist is ignored – any LAN computer can vote.</li>
+        <li>If election is <strong><code>restricted</code></strong>, only IPs added in <strong>Voting Machines</strong> tab can vote.</li>
+    </ul>
+
+    <h3>3. Encryption key</h3>
+    <p>First run creates <code>instance/fernet.key</code>. <strong>Do not delete</strong> – otherwise voter codes become unreadable.</p>
+
+    <h2 id="running">▶️ Running the System</h2>
+    <h3>Election Server</h3>
+    <pre><code>python run.py</code></pre>
+    <ul>
+        <li>Flask server (Waitress) → <code>http://0.0.0.0:5000</code></li>
+        <li>PyQt super‑admin dashboard opens automatically</li>
+    </ul>
+    <h3>Voting Machine</h3>
+    <pre><code>python remote_kiosk_listener.py</code></pre>
+    <p>Listener prints: <code>* Running on http://&lt;voting_machine_ip&gt;:8080</code></p>
+
+    <h2 id="setup">🖥️ First Time Setup (Super‑Admin)</h2>
+    <ol>
+        <li>Login to PyQt dashboard: <code>superadmin</code> / <code>super123</code></li>
+        <li><strong>Create an election</strong> (Elections tab): title, vote dates, registration dates, access type (<code>restricted</code> or <code>open</code>).</li>
+        <li><strong>Add candidates</strong> (Candidates tab): select election, add name and photo.</li>
+        <li><strong>Add voting machines</strong> (only for restricted elections): IP addresses.</li>
+        <li><strong>Launch a kiosk</strong> (for restricted): Voting Machines tab → Actions → Launch Kiosk.</li>
+    </ol>
+
+    <h2 id="web">🌐 Web Interfaces</h2>
+    <table>
+        <tr><th>URL</th><th>Description</th></tr>
+        <tr><td><code>http://&lt;server_ip&gt;:5000/</code></td><td>Public landing page</td></tr>
+        <tr><td><code>/register</code></td><td>Voter registration</td></tr>
+        <tr><td><code>/vote/login</code></td><td>Voter login (6‑digit code + ID)</td></tr>
+        <tr><td><code>/live</code></td><td>Live results</td></tr>
+        <tr><td><code>/admin/login</code></td><td>Admin login</td></tr>
+        <tr><td><code>/admin/dashboard</code></td><td>Admin dashboard (read‑only)</td></tr>
+    </table>
+    <p><strong>Default admin credentials:</strong> <code>There is no default Admin</code> / <code>Super-admin register them</code></p>
+
+    <h2 id="workflow">🔄 Workflow Summary</h2>
+    <table>
+        <tr><th>Step</th><th>Actor</th><th>Action</th><th>Result</th></tr>
+        <tr><td>1</td><td>Voter</td><td>Registers via web</td><td><code>pending_admin</code></td></tr>
+        <tr><td>2</td><td>Admin</td><td>Approves (first step)</td><td><code>pending_superadmin</code></td></tr>
+        <tr><td>3</td><td>Super‑Admin</td><td>Final approves (PyQt)</td><td>Generates 6‑digit code, prints card → <code>approved</code></td></tr>
+        <tr><td>4</td><td>Voter</td><td>Votes on authorised machine</td><td>Vote recorded, code invalidated</td></tr>
+        <tr><td>5</td><td>Public</td><td>Views live results</td><td>Real‑time updates, final winner</td></tr>
+    </table>
+
+    <h2 id="permissions">🔑 Admin Permissions (Granted by Super‑Admin)</h2>
+    <p>In PyQt → <strong>Permissions</strong> tab, grant any admin:</p>
+    <ul>
+        <li>✅ Final approval (generate codes)</li>
+        <li>✅ Manage candidates</li>
+        <li>✅ Register voters (web)</li>
+        <li>✅ Print cards (web)</li>
+    </ul>
+
+    <h2 id="kiosk">🎮 Remote Kiosk Control</h2>
+    <ul>
+        <li><strong>Launch Kiosk</strong> – Opens full‑screen browser on remote machine (restricted elections only).</li>
+        <li><strong>Close Kiosk</strong> – Kills the browser process.</li>
+    </ul>
+
+    <h2 id="features">✨ Useful Features for Super‑Admin</h2>
+    <ul>
+        <li><strong>Multiple elections</strong> – Only one active at a time; ended elections become inactive.</li>
+        <li><strong>All Voters tab – batch actions</strong>: filter, select, batch delete, change status, assign admin, set max votes, print cards, move to another election.</li>
+        <li><strong>Audit log</strong> – Hash‑chained, filterable.</li>
+        <li><strong>Elections tab – status tracking</strong>: Active (ongoing/future), Ended (date/all voted), Inactive.</li>
+    </ul>
+
+    <h2 id="stop">🛑 Stopping the System</h2>
+    <ul>
+        <li>Close PyQt dashboard.</li>
+        <li>Press <code>Ctrl+C</code> in the terminal where <code>python run.py</code> is running.</li>
+        <li>On each voting machine, press <code>Ctrl+C</code> in the listener terminal.</li>
+    </ul>
+
+    <h2 id="troubleshooting">⚠️ Troubleshooting</h2>
+    <table>
+        <tr><th>Symptom</th><th>Likely solution</th></tr>
+        <tr><td><code>ModuleNotFoundError</code></td><td>Run <code>pip install -r requirements.txt</code> again.</td></tr>
+        <tr><td>Connection refused when launching kiosk</td><td>Ensure listener is running and firewall allows port 8080.</td></tr>
+        <tr><td>“This computer is not authorized”</td><td>For restricted election, add IP to whitelist. For open, set access type to <code>open</code>.</td></tr>
+        <tr><td>Registration always closed</td><td>Active election must exist and its registration period includes current date/time.</td></tr>
+        <tr><td>Decryption error on print card</td><td><code>instance/fernet.key</code> lost/changed. Restore backup or delete <code>instance/election.db</code> (⚠️ loses data).</td></tr>
+        <tr><td>Page does not auto‑refresh</td><td>Clear browser cache or hard refresh (Ctrl+F5).</td></tr>
+        <tr><td>PyQt buttons cut off</td><td>Resize window or adjust column widths.</td></tr>
+        <tr><td>Election status shows “Active (ongoing)” but all voters have voted</td><td>Status changes to “Ended (all voted)” after auto‑refresh (20 seconds).</td></tr>
+    </table>
+
+    <h2 id="credentials">🔐 Default Credentials</h2>
+    <table>
+        <tr><th>Role</th><th>Username</th><th>Password</th></tr>
+        <tr><td>Super‑admin (PyQt / web)</td><td><code>superadmin</code></td><td><code>super123</code></td></tr>
+    </table>
+
+    <h2 id="support">📞 Support</h2>
+    <p>This system is built for <strong>offline local elections</strong>. No internet connection is required. For further help, contact the development team.</p>
+
+    <hr>
+    <footer>
+        <p>Developed by <strong>Talegeta, Mekibib, Elshaday, Zekaryas</strong> — For Amanuel.</p>
+        <p>Thank you for using the Offline Election System!</p>
+    </footer>
+</div>
+</body>
+</html>

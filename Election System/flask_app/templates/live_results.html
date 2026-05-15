@@ -1,0 +1,369 @@
+{% extends "base.html" %}
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+<style>
+    .results-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 1rem;
+    }
+    .stats-summary {
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+    }
+    .stat-card {
+        background: linear-gradient(135deg, #001f3f, #002b5c);
+        border-radius: 20px;
+        padding: 1.2rem 2rem;
+        text-align: center;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        border: 1px solid rgba(241,196,15,0.3);
+        min-width: 180px;
+    }
+    .stat-number {
+        font-size: 2.8rem;
+        font-weight: bold;
+        color: #f1c40f;
+    }
+    .stat-label {
+        font-size: 0.9rem;
+        color: #ccc;
+        margin-top: 0.3rem;
+    }
+    .candidates-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 2rem;
+        margin: 2rem 0;
+    }
+    .candidate-card {
+        background: rgba(0,31,63,0.6);
+        backdrop-filter: blur(4px);
+        border-radius: 24px;
+        padding: 1.5rem 1rem;
+        text-align: center;
+        transition: transform 0.3s, box-shadow 0.3s;
+        border: 1px solid rgba(241,196,15,0.2);
+    }
+    .candidate-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+        border-color: #f1c40f;
+        background: rgba(0,31,63,0.8);
+    }
+    .candidate-name {
+        font-size: 1.3rem;
+        font-weight: bold;
+        color: #f1c40f;
+        margin-bottom: 1rem;
+    }
+    .candidate-photo {
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #f1c40f;
+        background: #1e2a3a;
+        margin: 0 auto 1rem auto;
+        display: block;
+    }
+    .percentage {
+        font-size: 1.6rem;
+        font-weight: bold;
+        color: #f1c40f;
+        background: rgba(0,0,0,0.5);
+        display: inline-block;
+        padding: 0.2rem 1rem;
+        border-radius: 40px;
+        margin-top: 0.5rem;
+    }
+    .winner-announcement {
+        background: linear-gradient(135deg, #f1c40f, #e6b800);
+        color: #001f3f;
+        padding: 1.2rem;
+        text-align: center;
+        font-weight: bold;
+        margin-top: 2rem;
+        border-radius: 20px;
+        font-size: 1.3rem;
+    }
+    .btn-group {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin: 2rem 0 1rem;
+    }
+    .timestamp {
+        text-align: center;
+        font-size: 0.8rem;
+        color: #aaa;
+        margin-top: 1rem;
+    }
+    .info-message {
+        text-align: center;
+        background: rgba(0,31,63,0.6);
+        border-radius: 20px;
+        padding: 2rem;
+        margin: 2rem 0;
+    }
+    .countdown-timer {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #f1c40f;
+        margin-top: 1rem;
+    }
+    canvas#votesChart {
+        max-height: 300px;
+        width: 100%;
+        margin: 1rem 0;
+        background: #1e2a3a;
+        border-radius: 12px;
+        padding: 10px;
+    }
+    /* Final result styles */
+    .final-result {
+        background: rgba(0,31,63,0.6);
+        border-radius: 32px;
+        padding: 2rem;
+        margin: 2rem 0;
+    }
+    .winner-card {
+        text-align: center;
+        border-bottom: 2px solid #f1c40f;
+        padding-bottom: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    .winner-photo {
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 5px solid #f1c40f;
+        margin: 0 auto 1rem;
+    }
+    .winner-name {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #f1c40f;
+    }
+    .winner-votes {
+        font-size: 1.2rem;
+        margin-top: 0.5rem;
+    }
+    .runners {
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        flex-wrap: wrap;
+    }
+    .runner-card {
+        background: rgba(255,255,255,0.05);
+        border-radius: 20px;
+        padding: 1rem;
+        text-align: center;
+        width: 200px;
+    }
+    .runner-photo {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #f1c40f;
+    }
+    .runner-name {
+        font-weight: bold;
+        margin-top: 0.5rem;
+    }
+</style>
+{% endblock %}
+{% block content %}
+<h2 style="text-align: center; color: #f1c40f;">📊 {{ _('live_results_title') }}</h2>
+<div id="live-root" class="results-container"></div>
+<div class="btn-group">
+    <a href="{{ url_for('public.export_results_pdf') }}" class="btn btn-primary" target="_blank">📄 {{ _('export_pdf') }}</a>
+    <a href="{{ url_for('public.export_results_csv') }}" class="btn btn-primary">📊 CSV</a>
+</div>
+<div class="timestamp" id="last-update"></div>
+
+<script>
+    let chart = null;
+    let candidatePercentSpans = {};
+    let currentMode = null;
+    let countdownInterval = null;
+    let fetchInterval = null;
+    let root = document.getElementById('live-root');
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m] || m));
+    }
+
+    // Build normal results mode (bar chart + candidate cards)
+    function buildResultsStructure(candidates) {
+        const html = `
+            <div class="stats-summary" id="stats-summary">
+                <div class="stat-card"><div class="stat-number" id="total-voted">0</div><div class="stat-label">🗳️ {{ _('votes_cast') }}</div></div>
+                <div class="stat-card"><div class="stat-number" id="turnout">0%</div><div class="stat-label">📈 {{ _('turnout') }}</div></div>
+            </div>
+            <canvas id="votesChart"></canvas>
+            <div id="candidates-grid" class="candidates-grid"></div>
+            <div id="winner-area"></div>
+        `;
+        root.innerHTML = html;
+
+        const grid = document.getElementById('candidates-grid');
+        grid.innerHTML = '';
+        candidatePercentSpans = {};
+        candidates.forEach(c => {
+            const card = document.createElement('div');
+            card.className = 'candidate-card';
+            card.innerHTML = `
+                <div class="candidate-name">${escapeHtml(c.name)}</div>
+                <img src="/static/${c.photo}" class="candidate-photo" onerror="this.src='/static/photos/default.png'">
+                <div class="percentage" id="cand-${c.id}-percent">${c.percentage}%</div>
+            `;
+            grid.appendChild(card);
+            candidatePercentSpans[c.id] = document.getElementById(`cand-${c.id}-percent`);
+        });
+
+        const ctx = document.getElementById('votesChart').getContext('2d');
+        if (chart) chart.destroy();
+        chart = new Chart(ctx, {
+            type: 'bar',
+            data: { labels: candidates.map(c => c.name), datasets: [{ label: '{{ _('votes') }}', data: candidates.map(c => c.votes), backgroundColor: '#f1c40f', borderRadius: 8 }] },
+            options: { responsive: true, maintainAspectRatio: true, scales: { y: { beginAtZero: true, ticks: { color: '#ccc' }, grid: { color: '#2c3e50' } }, x: { ticks: { color: '#f1c40f' } } }, plugins: { legend: { labels: { color: '#f1c40f' } } } }
+        });
+    }
+
+    function updateResultsUI(data) {
+        document.getElementById('total-voted').innerText = data.total_voted;
+        document.getElementById('turnout').innerText = data.turnout_percent + '%';
+        for (let c of data.candidates) {
+            if (candidatePercentSpans[c.id]) candidatePercentSpans[c.id].innerText = c.percentage + '%';
+        }
+        chart.data.labels = data.candidates.map(c => c.name);
+        chart.data.datasets[0].data = data.candidates.map(c => c.votes);
+        chart.update();
+
+        const winnerDiv = document.getElementById('winner-area');
+        if (!data.election_active && data.total_voted > 0) {
+            const winner = data.candidates.reduce((max, c) => c.votes > max.votes ? c : max, data.candidates[0]);
+            winnerDiv.innerHTML = `<div class="winner-announcement">🎉 WINNER: ${escapeHtml(winner.name)} 🎉<br>${winner.votes} votes (${winner.percentage}%)</div>`;
+            canvasConfetti({ particleCount: 200, spread: 70, origin: { y: 0.6 } });
+        } else {
+            winnerDiv.innerHTML = '';
+        }
+        document.getElementById('last-update').innerText = `Last update: ${new Date().toLocaleTimeString()}`;
+    }
+
+    // Build final result mode
+    function buildFinalResult(data) {
+        const winner = data.winner;
+        const runners = data.candidates.slice(1, 3); // second and third
+        let runnersHtml = '';
+        if (runners.length > 0) {
+            runnersHtml = '<div class="runners">';
+            runners.forEach(r => {
+                runnersHtml += `
+                    <div class="runner-card">
+                        <img src="/static/${r.photo}" class="runner-photo" onerror="this.src='/static/photos/default.png'">
+                        <div class="runner-name">${escapeHtml(r.name)}</div>
+                        <div>${r.votes} votes (${r.percentage}%)</div>
+                    </div>
+                `;
+            });
+            runnersHtml += '</div>';
+        }
+        const html = `
+            <div class="final-result">
+                <div class="stats-summary">
+                    <div class="stat-card"><div class="stat-number">${data.total_registered}</div><div class="stat-label">✅ Registered Voters</div></div>
+                    <div class="stat-card"><div class="stat-number">${data.total_voted}</div><div class="stat-label">🗳️ Votes Cast</div></div>
+                    <div class="stat-card"><div class="stat-number">${data.turnout_percent}%</div><div class="stat-label">📈 Turnout</div></div>
+                </div>
+                <div class="winner-card">
+                    <img src="/static/${winner.photo}" class="winner-photo" onerror="this.src='/static/photos/default.png'">
+                    <div class="winner-name">🏆 ${escapeHtml(winner.name)} 🏆</div>
+                    <div class="winner-votes">${winner.votes} votes (${winner.percentage}%)</div>
+                </div>
+                ${runnersHtml}
+            </div>
+        `;
+        root.innerHTML = html;
+        document.getElementById('last-update').innerText = `Final results - ${new Date().toLocaleTimeString()}`;
+        canvasConfetti({ particleCount: 200, spread: 70, origin: { y: 0.6 } });
+    }
+
+    function showCountdown(data) {
+        root.innerHTML = `
+            <div class="info-message">
+                <h3>${escapeHtml(data.title)}</h3>
+                <p>Voting starts on: ${new Date(data.vote_start).toLocaleString()}</p>
+                <div class="countdown-timer" id="countdown-timer"></div>
+            </div>
+        `;
+        const startTime = new Date(data.vote_start).getTime();
+        function updateCountdown() {
+            const now = Date.now();
+            const diff = Math.max(0, startTime - now);
+            const hours = Math.floor(diff / 3600000);
+            const minutes = Math.floor((diff % 3600000) / 60000);
+            const secs = Math.floor((diff % 60000) / 1000);
+            const timerElem = document.getElementById('countdown-timer');
+            if (timerElem) timerElem.innerText = `${hours}h ${minutes}m ${secs}s`;
+            if (diff <= 0) {
+                clearInterval(countdownInterval);
+                currentMode = null;
+                fetchAndUpdate();
+            }
+        }
+        if (countdownInterval) clearInterval(countdownInterval);
+        updateCountdown();
+        countdownInterval = setInterval(updateCountdown, 1000);
+    }
+
+    function fetchAndUpdate() {
+        fetch('/api/results')
+            .then(r => r.json())
+            .then(data => {
+                if (data.status === 'no_election') {
+                    if (currentMode !== 'no_election') {
+                        root.innerHTML = `<div class="info-message"><h3>No Election Configured</h3><p>Please wait for the election administrator to set up an election.</p></div>`;
+                        if (countdownInterval) clearInterval(countdownInterval);
+                        currentMode = 'no_election';
+                    }
+                    return;
+                }
+                if (data.status === 'not_started') {
+                    if (currentMode !== 'countdown') {
+                        showCountdown(data);
+                        currentMode = 'countdown';
+                    }
+                    return;
+                }
+                // If election has ended, show final result
+                if (data.is_ended) {
+                    if (currentMode !== 'final') {
+                        buildFinalResult(data);
+                        currentMode = 'final';
+                    }
+                    return;
+                }
+                // Normal active mode
+                if (currentMode !== 'results') {
+                    buildResultsStructure(data.candidates);
+                    currentMode = 'results';
+                }
+                updateResultsUI(data);
+            })
+            .catch(err => console.error('Fetch error:', err));
+    }
+
+    fetchAndUpdate();
+    fetchInterval = setInterval(fetchAndUpdate, 10000);
+</script>
+{% endblock %}

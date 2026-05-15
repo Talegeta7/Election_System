@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Voter Card - {{ name }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', 'Poppins', Arial, sans-serif;
+            background: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        /* Card container */
+        .card {
+            width: 85.6mm;
+            height: 54mm;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 6mm;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            position: relative;
+        }
+        /* Top colored bar */
+        .card-top {
+            background: #001f3f;
+            height: 12mm;
+            position: relative;
+        }
+        .card-top .logo {
+            position: absolute;
+            left: 3mm;
+            top: 2mm;
+            width: 8mm;
+            height: 8mm;
+            background: #f1c40f;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5mm;
+            font-weight: bold;
+            color: #001f3f;
+        }
+        .card-top .title {
+            position: absolute;
+            right: 3mm;
+            top: 3mm;
+            text-align: right;
+            color: #f1c40f;
+            font-size: 3.5mm;
+            font-weight: bold;
+        }
+        .card-top .subtitle {
+            position: absolute;
+            right: 3mm;
+            bottom: 1mm;
+            color: #f1c40f;
+            font-size: 2mm;
+            opacity: 0.8;
+        }
+        /* Card body */
+        .card-body {
+            padding: 3mm;
+            display: flex;
+        }
+        /* Left side - Photo */
+        .photo-section {
+            width: 18mm;
+            margin-right: 3mm;
+        }
+        .photo {
+            width: 18mm;
+            height: 18mm;
+            border-radius: 3mm;
+            object-fit: cover;
+            border: 1px solid #f1c40f;
+            background: #eee;
+        }
+        /* Right side - Info */
+        .info-section {
+            flex: 1;
+        }
+        .info-row {
+            margin-bottom: 1.5mm;
+            font-size: 2.8mm;
+            color: #333;
+        }
+        .info-label {
+            font-weight: bold;
+            display: inline-block;
+            width: 15mm;
+            color: #001f3f;
+        }
+        .info-value {
+            display: inline-block;
+        }
+        /* Code section */
+        .code-section {
+            background: #fef9e7;
+            border: 0.5mm dashed #f1c40f;
+            border-radius: 2mm;
+            padding: 1.5mm;
+            text-align: center;
+            margin: 2mm 0;
+        }
+        .code-label {
+            font-size: 2.2mm;
+            color: #001f3f;
+        }
+        .code {
+            font-size: 5mm;
+            font-weight: bold;
+            letter-spacing: 1mm;
+            font-family: monospace;
+            color: #001f3f;
+        }
+        /* QR Code */
+        .qr-section {
+            position: absolute;
+            bottom: 3mm;
+            right: 3mm;
+        }
+        .qr-code {
+            width: 10mm;
+            height: 10mm;
+        }
+        /* Bottom bar */
+        .card-bottom {
+            background: #f1c40f;
+            height: 3mm;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+        }
+        /* Print styles */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+            .card {
+                box-shadow: none;
+                margin: 0;
+                page-break-after: avoid;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="card-top">
+            <div class="logo">🗳️</div>
+            <div class="title">Ethiopian Election</div>
+            <div class="subtitle">System</div>
+        </div>
+        <div class="card-body">
+            <div class="photo-section">
+                {% if photo %}
+                <img src="{{ photo }}" class="photo" alt="Photo">
+                {% else %}
+                <div class="photo" style="display: flex; align-items: center; justify-content: center; font-size: 8mm;">📷</div>
+                {% endif %}
+            </div>
+            <div class="info-section">
+                <div class="info-row">
+                    <span class="info-label">Name:</span>
+                    <span class="info-value">{{ name }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">ID No:</span>
+                    <span class="info-value">{{ id_number }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Phone:</span>
+                    <span class="info-value">{{ phone }}</span>
+                </div>
+                <div class="code-section">
+                    <div class="code-label">Voting Code</div>
+                    <div class="code">{{ code }}</div>
+                </div>
+            </div>
+            <div class="qr-section">
+                {% if qr_code %}
+                <img src="{{ qr_code }}" class="qr-code" alt="QR">
+                {% endif %}
+            </div>
+        </div>
+        <div class="card-bottom"></div>
+    </div>
+    <script>
+        window.onload = function() { window.print(); }
+    </script>
+</body>
+</html>

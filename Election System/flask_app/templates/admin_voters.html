@@ -1,0 +1,50 @@
+{% extends "admin_base.html" %}
+{% block admin_content %}
+<h2>All Voters</h2>
+<form method="get" class="admin-form" style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+    <select name="status">
+        <option value="all" {% if selected_status == 'all' %}selected{% endif %}>All</option>
+        <option value="pending_admin" {% if selected_status == 'pending_admin' %}selected{% endif %}>Pending Admin</option>
+        <option value="pending_superadmin" {% if selected_status == 'pending_superadmin' %}selected{% endif %}>Pending Super-Admin</option>
+        <option value="approved" {% if selected_status == 'approved' %}selected{% endif %}>Approved</option>
+        <option value="rejected" {% if selected_status == 'rejected' %}selected{% endif %}>Rejected</option>
+    </select>
+    <input type="text" name="search" placeholder="Search by name or ID" value="{{ search }}">
+    <button type="submit" class="btn btn-primary">Filter</button>
+</form>
+
+<div class="table-wrapper">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Full Name</th>
+                <th>ID Number</th>
+                <th>Phone</th>
+                <th>Status</th>
+                {% if has_print_perm %}<th>Print Card</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for v in voters %}
+            <tr>
+                <td>{{ v.id }}</td>
+                <td>{{ v.full_name }}</td>
+                <td>{{ v.id_number }}</td>
+                <td>{{ v.phone }}</td>
+                <td>{{ v.approval_status }}</td>
+                {% if has_print_perm %}
+                <td>
+                    {% if v.verification_code %}
+                    <a href="{{ url_for('admin.print_voter_card', voter_id=v.id) }}" class="btn btn-sm btn-primary" target="_blank">🖨️ Print Card</a>
+                    {% else %}
+                    <span class="no-code">No code</span>
+                    {% endif %}
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "admin_base.html" %}
+{% block admin_content %}
+<h2>Manage Candidates</h2>
+<form method="post" action="{{ url_for('admin.add_candidate') }}" enctype="multipart/form-data" style="margin-bottom: 2rem;">
+    <div class="form-group">
+        <label>Candidate Name</label>
+        <input type="text" name="name" required>
+    </div>
+    <div class="form-group">
+        <label>Photo (JPG/PNG)</label>
+        <input type="file" name="photo" accept="image/jpeg,image/png" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Add Candidate</button>
+</form>
+
+<h3>Existing Candidates</h3>
+{% if candidates %}
+    <div class="table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr><th>ID</th><th>Name</th><th>Photo</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+                {% for c in candidates %}
+                <tr>
+                    <td>{{ c.id }}</td>
+                    <td>{{ c.name }}</td>
+                    <td><img src="{{ url_for('static', filename=c.photo_path) }}" style="width:50px; height:50px; object-fit:cover;"></td>
+                    <td>
+                        <form method="post" action="{{ url_for('admin.delete_candidate', cand_id=c.id) }}" onsubmit="return confirm('Delete this candidate?');">
+                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <p>No candidates yet.</p>
+{% endif %}
+<a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+{% endblock %}

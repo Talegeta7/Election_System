@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block head_extra %}
+<style>
+    .navbar, footer { display: none !important; }
+    .container { margin-top: 0; padding-top: 20px; }
+    .candidates-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2rem; margin: 2rem 0; }
+    .candidate-card { background: rgba(0,31,63,0.6); border-radius: 24px; padding: 1.5rem 1rem; text-align: center; transition: 0.3s; border: 1px solid rgba(241,196,15,0.2); }
+    .candidate-name { font-size: 1.3rem; font-weight: bold; color: #f1c40f; margin-bottom: 1rem; }
+    .candidate-photo { width: 130px; height: 130px; border-radius: 50%; object-fit: cover; border: 3px solid #f1c40f; margin: 0 auto 1rem auto; display: block; }
+    .vote-checkbox { display: inline-block; margin-top: 1rem; cursor: pointer; }
+    .vote-checkbox input { margin-right: 0.5rem; }
+    #selection-counter { text-align: center; margin: 1rem 0; font-size: 1.1rem; color: #f1c40f; }
+</style>
+<script>
+    // Prevent back/forward navigation
+    (function() {
+        history.pushState(null, null, location.href);
+        window.addEventListener('popstate', function() {
+            history.pushState(null, null, location.href);
+        });
+        history.back = function() {};
+        history.forward = function() {};
+        history.go = function() {};
+    })();
+
+    // Block keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'F5' || (e.ctrlKey && e.key === 'r') || (e.ctrlKey && e.shiftKey && e.key === 'R') ||
+            e.key === 'Backspace' || (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) ||
+            (e.ctrlKey && (e.key === 'w' || e.key === 'W'))) {
+            e.preventDefault();
+            return false;
+        }
+    });
+    document.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+    // Keepalive every 30 seconds
+    setInterval(function() { fetch('/vote/keepalive', {method: 'POST'}); }, 30000);
+
+    let maxVotes = {{ max_votes }};
+    function updateCounter() {
+        let checked = document.querySelectorAll('input[name="candidate_id"]:checked').length;
+        let remaining = maxVotes - checked;
+        let counter = document.getElementById('selection-counter');
+        if (counter) counter.innerText = `You can select up to ${maxVotes} candidate(s). ${remaining} remaining.`;
+        document.querySelectorAll('input[name="candidate_id"]').forEach(cb => {
+            if (!cb.checked) cb.disabled = (checked >= maxVotes);
+        });
+    }
+    function submitVote(form) {
+        let checked = document.querySelectorAll('input[name="candidate_id"]:checked').length;
+        if (checked === 0) {
+            alert("Please select at least one candidate.");
+            return false;
+        }
+        if (checked > maxVotes) {
+            alert(`You can only select up to ${maxVotes} candidates.`);
+            return false;
+        }
+        return true;
+    }
+</script>
+{% endblock %}
+{% block content %}
+<h2 style="text-align: center;">Vote for your candidate(s)</h2>
+<div id="selection-counter"></div>
+<form method="post" action="/vote/cast" onsubmit="return submitVote(this);">
+    <div class="candidates-grid">
+        {% for c in candidates %}
+        <div class="candidate-card">
+            <div class="candidate-name">{{ c.name }}</div>
+            <img src="{{ url_for('static', filename=c.photo_path) }}" class="candidate-photo" onerror="this.src='/static/photos/default.png'">
+            <label class="vote-checkbox">
+                <input type="checkbox" name="candidate_id" value="{{ c.id }}" onchange="updateCounter()">
+                <span>Select</span>
+            </label>
+        </div>
+        {% endfor %}
+    </div>
+    <div style="text-align: center; margin-top: 2rem;">
+        <button type="submit" class="btn btn-primary">Cast Vote</button>
+    </div>
+</form>
+<script>updateCounter();</script>
+{% endblock %}

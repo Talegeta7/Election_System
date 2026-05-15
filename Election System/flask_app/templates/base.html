@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>{{ _('app_title') }} - Ethiopian Election System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head_extra %}{% endblock %}
+    <style>
+        /* Toast notification styles */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+        .toast {
+            background: #001f3f;
+            color: #f1c40f;
+            padding: 12px 20px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #f1c40f;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            animation: slideIn 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 250px;
+        }
+        .toast.success { border-left-color: #27ae60; background: #1e2a3a; color: #a3e4d7; }
+        .toast.error { border-left-color: #e74c3c; background: #1e2a3a; color: #f1948a; }
+        .toast.warning { border-left-color: #f39c12; background: #1e2a3a; color: #f9e79f; }
+        .toast.info { border-left-color: #3498db; background: #1e2a3a; color: #aed6f1; }
+        .toast-close {
+            margin-left: auto;
+            cursor: pointer;
+            font-weight: bold;
+            color: inherit;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        /* Custom modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+        .modal-content {
+            background: #0f1a2c;
+            border: 2px solid #f1c40f;
+            border-radius: 12px;
+            padding: 25px;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .modal-buttons button {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .modal-confirm { background: #f1c40f; color: #001f3f; }
+        .modal-cancel { background: #555; color: white; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="Logo" class="logo-img" style="height: 50px;">
+                <div class="logo-text">
+                    <h2>{{ _('app_title') }}</h2>
+                    <p>የኢትዮጵያ ምርጫ ሥርዓት</p>
+                </div>
+            </div>
+            {% block nav_links %}
+            <ul class="nav-menu">
+                <li><a href="{{ url_for('public.landing') }}" class="nav-link">🏠 {{ _('home') }}</a></li>
+                <li><a href="{{ url_for('public.register') }}" class="nav-link">📝 {{ _('register') }}</a></li>
+                <li><a href="{{ url_for('public.live_results') }}" class="nav-link">📊 {{ _('live_results') }}</a></li>
+                {% if is_voting_accessible() %}
+                <li><a href="{{ url_for('vote.login') }}" class="nav-link">🗳️ {{ _('vote_now') }}</a></li>
+                {% endif %}
+                {% if session.get('admin_id') %}
+                <li><a href="{{ url_for('admin.dashboard') }}" class="nav-link">🔐 {{ _('admin') }}</a></li>
+                <li><a href="{{ url_for('admin.logout') }}" class="nav-link">🚪 {{ _('logout') }}</a></li>
+                {% else %}
+                <li><a href="{{ url_for('admin.login') }}" class="nav-link">🔑 {{ _('admin') }}</a></li>
+                {% endif %}
+            </ul>
+            {% endblock %}
+            <div class="nav-right">
+                <div class="language-switcher">
+                    <a href="{{ url_for('public.set_lang', lang='am') }}" class="lang-btn {% if current_lang == 'am' %}active{% endif %}">አማርኛ</a>
+                    <a href="{{ url_for('public.set_lang', lang='en') }}" class="lang-btn {% if current_lang == 'en' %}active{% endif %}">EN</a>
+                </div>
+                <button class="menu-toggle" id="menuToggle"><span class="hamburger"></span></button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>🗳️ {{ _('app_title') }}</h3>
+                <p>{{ _('footer_text') }}</p>
+            </div>
+            <div class="footer-section">
+                <h4>{{ _('quick_links') }}</h4>
+                <ul>
+                    <li><a href="{{ url_for('public.landing') }}">{{ _('home') }}</a></li>
+                    <li><a href="{{ url_for('public.register') }}">{{ _('register') }}</a></li>
+                    <li><a href="{{ url_for('public.live_results') }}">{{ _('live_results') }}</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>{{ _('contact') }}</h4>
+                <p>📞 +251-111-2222</p>
+                <p>✉️ support@election.gov.et</p>
+                <p>📍 Addis Ababa, Ethiopia</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2018 {{ _('footer_text') }}</p>
+        </div>
+    </footer>
+
+    <!-- Toast container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Modal placeholder -->
+    <div id="modalContainer"></div>
+
+    <script>
+        // Toast functions
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <span>${message}</span>
+                <span class="toast-close" onclick="this.parentElement.remove()">✖</span>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                if (toast.parentElement) toast.remove();
+            }, 4000);
+        }
+
+        // Convert flash messages to toasts
+        document.querySelectorAll('.alert').forEach(alert => {
+            const message = alert.innerText;
+            const type = alert.classList.contains('alert-success') ? 'success' : 
+                        alert.classList.contains('alert-error') ? 'error' : 'info';
+            showToast(message, type);
+            alert.remove();
+        });
+        // Custom confirm modal
+        function customConfirm(message, onConfirm, onCancel) {
+            const container = document.getElementById('modalContainer');
+            const overlay = document.createElement('div');
+            overlay.className = 'modal-overlay';
+            overlay.innerHTML = `
+                <div class="modal-content">
+                    <p>${message}</p>
+                    <div class="modal-buttons">
+                        <button class="modal-confirm">Yes</button>
+                        <button class="modal-cancel">No</button>
+                    </div>
+                </div>
+            `;
+            container.appendChild(overlay);
+            const confirmBtn = overlay.querySelector('.modal-confirm');
+            const cancelBtn = overlay.querySelector('.modal-cancel');
+            const removeModal = () => overlay.remove();
+            confirmBtn.onclick = () => { removeModal(); if (onConfirm) onConfirm(); };
+            cancelBtn.onclick = () => { removeModal(); if (onCancel) onCancel(); };
+        }
+
+        // Auto-dismiss flash messages
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(alert => {
+                setTimeout(() => alert.style.display = 'none', 5000);
+            });
+        }, 100);
+
+        // Session timeout (15 min) with toast
+        let timeout;
+        function resetTimer() {
+            clearTimeout(timeout);
+            timeout = setTimeout(() => {
+                showToast("{{ _('session_expired') }}", 'warning');
+                setTimeout(() => {
+                    window.location.href = '{{ url_for("admin.logout") if session.get("admin_id") else url_for("public.landing") }}';
+                }, 2000);
+            }, 900000);
+        }
+        window.onload = resetTimer;
+        window.onmousemove = resetTimer;
+        window.onkeypress = resetTimer;
+
+        // Mobile sidebar toggle
+        (function() {
+            const toggle = document.getElementById('menuToggle');
+            if (!toggle) return;
+            const menu = document.querySelector('.nav-menu');
+            let overlay = document.querySelector('.menu-overlay');
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.className = 'menu-overlay';
+                document.body.appendChild(overlay);
+            }
+            function closeMenu() {
+                menu.classList.remove('active');
+                overlay.classList.remove('active');
+                document.body.classList.remove('menu-open');
+            }
+            function openMenu() {
+                menu.classList.add('active');
+                overlay.classList.add('active');
+                document.body.classList.add('menu-open');
+            }
+            toggle.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (menu.classList.contains('active')) {
+                    closeMenu();
+                } else {
+                    openMenu();
+                }
+            });
+            overlay.addEventListener('click', closeMenu);
+            // Close when a menu link is clicked
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', closeMenu);
+            });
+        })();
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Voter Card - {{ voter.full_name }}</title>
+    <style>
+        @media print {
+            body { margin: 0; padding: 0; }
+        }
+        .card {
+            width: 85.6mm;
+            height: 54mm;
+            border: 1px solid #ccc;
+            border-radius: 4mm;
+            padding: 5mm;
+            font-family: Arial, sans-serif;
+            margin: 0 auto;
+        }
+        .code {
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+<body onload="window.print();">
+    <div class="card">
+        <h2>Voter Card</h2>
+        <p><strong>Name:</strong> {{ voter.full_name }}</p>
+        <p><strong>ID Number:</strong> {{ voter.id_number }}</p>
+        <p><strong>Phone:</strong> {{ voter.phone }}</p>
+        <p><strong>Voting Code:</strong> <span class="code">{{ code }}</span></p>
+        <hr>
+        <p>Use this code on a whitelisted computer to vote.</p>
+    </div>
+    <script>
+        window.onafterprint = function() {
+            window.location.href = "{{ url_for('admin.voters') }}";
+        };
+    </script>
+</body>
+</html>
